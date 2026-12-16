@@ -12,5 +12,9 @@ FetchContent_Declare(VulkanSilk
 )
 FetchContent_MakeAvailable(VulkanSilk)
 
-add_executable(Satin main.cpp)
-target_link_libraries(Satin PRIVATE Silk::App Silk::Window Silk::Math)
+add_executable(Satin
+        main.cpp
+        SatinApp.cpp
+)
+
+target_link_libraries(Satin PRIVATE Silk::App Silk::Window Silk::Math Silk::VK)
