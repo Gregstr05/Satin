@@ -31,4 +31,6 @@ private:
 
     VkPipelineLayout m_pipelineLayout;
     VkPipeline m_pipeline;
+
+    silk::math::Vector3 translation = silk::math::Vector3(0.f, 0.f, 0.f);
 };

@@ -42,9 +42,10 @@ void SatinApp::OnInit(const silk::VulkanContext &ctx, const silk::Swapchain &swa
 void SatinApp::OnRender(const silk::FrameInfo &info)
 {
     float aspecRatio = static_cast<float>(info.extent.width) / static_cast<float>(info.extent.height);
+    // Model View Projection matrix (multiplied in reverse order due to matrix representation
     silk::math::Matrix4 mvp = silk::math::Perspective(1.f, aspecRatio, 0.1f, 100.f) *
             silk::math::LookAt(silk::math::Vector3(0.f, 1.f, 2.f), silk::math::Vector3(0.f, 0.f, 0.f))*
-            silk::math::TRS(silk::math::Vector3(0.f, 0.f, 0.f),
+            silk::math::TRS(translation,
                             silk::math::Quat::FromAxisAngle(silk::math::Vector3(0.f, 0.f, 1.f), 0),
                             silk::math::Vector3(1.f, 1.f, 1.f));
 
@@ -90,7 +91,21 @@ void SatinApp::OnUpdate(float dt)
 {
     if (m_window->IsKeyDown(silk::Key::Escape))
     {
-        std::cout << "Goodbye :)" << std::endl;
+        std::cout << "ESC -> Goodbye :)" << std::endl;
         m_window->RequestClose();
     }
+
+    if (m_window->IsKeyDown(silk::Key::W))
+        translation.y += 1*dt;
+    if (m_window->IsKeyDown(silk::Key::S))
+        translation.y -= 1*dt;
+    if (m_window->IsKeyDown(silk::Key::A))
+        translation.x -= 1*dt;
+    if (m_window->IsKeyDown(silk::Key::D))
+        translation.x += 1*dt;
+
+    if (m_window->IsKeyDown(silk::Key::Q))
+        translation.z += 1*dt;
+    if (m_window->IsKeyDown(silk::Key::E))
+        translation.z -= 1*dt;
 }
