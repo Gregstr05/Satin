@@ -40,6 +40,10 @@ void SatinApp::OnInit(const silk::VulkanContext &ctx, const silk::Swapchain &swa
     m_pipeline = silk::vk::CreateGraphicsPipeline(m_ctx->Device(), m_renderPass, m_pipelineLayout, {
         {VK_SHADER_STAGE_VERTEX_BIT, vert},
         {VK_SHADER_STAGE_FRAGMENT_BIT, frag},
+    }, {
+        {0, sizeof(silk::math::Vector3)}
+    }, {
+        {0, 0, VK_FORMAT_R32G32B32_SFLOAT}
     });
 
     vkDestroyShaderModule(m_ctx->Device(), vert, nullptr);
@@ -69,6 +73,32 @@ void SatinApp::OnInit(const silk::VulkanContext &ctx, const silk::Swapchain &swa
     info.PipelineInfoMain.MSAASamples = VK_SAMPLE_COUNT_1_BIT;
 
     ImGui_ImplVulkan_Init(&info);
+
+    VkBufferCreateInfo bufferInfo = {};
+    bufferInfo.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
+    bufferInfo.size = 12*6;
+    bufferInfo.usage = VK_BUFFER_USAGE_VERTEX_BUFFER_BIT;
+    bufferInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
+
+    vkCreateBuffer(m_ctx->Device(), &bufferInfo, nullptr, &m_vertexBuffer);
+
+    m_vertexBufferMemory = silk::vk::AllocateMemory(*m_ctx, m_vertexBuffer, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
+
+    vkBindBufferMemory(m_ctx->Device(), m_vertexBuffer, m_vertexBufferMemory, 0);
+
+    std::vector<silk::math::Vector3> vertices = {
+        {-0.5f, 0.5f, 0.f},
+        {-0.5f, -0.5f, 0.f},
+        {0.5f, -0.5f, 0.f},
+        {-0.5f,  0.5f, 0.f},
+        {0.5f, -0.5f, 0.f},
+        {0.5f, 0.5f, 0.f}
+    };
+
+    void* data;
+    vkMapMemory(m_ctx->Device(), m_vertexBufferMemory, 0, 12*6, 0, &data);
+    memcpy(data, vertices.data(), 12*6);
+    vkUnmapMemory(m_ctx->Device(), m_vertexBufferMemory);
 }
 
 void SatinApp::OnRender(const silk::FrameInfo &info)
@@ -92,12 +122,14 @@ void SatinApp::OnRender(const silk::FrameInfo &info)
                             silk::math::Quat::FromAxisAngle(silk::math::Vector3(0.f, 0.f, 1.f), 0),
                             silk::math::Vector3(1.f, 1.f, 1.f));
 
+    silk::vk::BindVertexBuffer(info.cmd, m_vertexBuffer);
+
     silk::vk::BeginRenderPass(info.cmd, m_renderPass, m_framebuffers[info.swapchainIndex], info.extent);
     silk::vk::BindGraphicsPipeline(info.cmd, m_pipeline);
     silk::vk::SetViewportScissor(info.cmd, info.extent);
     silk::vk::PushConstants<silk::math::Matrix4>(info.cmd, m_pipelineLayout, VK_SHADER_STAGE_VERTEX_BIT, mvp.Transpose());
     silk::vk::PushConstants<silk::math::Vector3>(info.cmd, m_pipelineLayout, VK_SHADER_STAGE_FRAGMENT_BIT, m_triangleColor, 64);
-    silk::vk::Draw(info.cmd, 3);
+    silk::vk::Draw(info.cmd, 6);
 
     ImGui_ImplVulkan_RenderDrawData(ImGui::GetDrawData(), info.cmd);
     silk::vk::EndRenderPass(info.cmd);
@@ -111,6 +143,9 @@ void SatinApp::OnResize(const silk::Swapchain &swapchain)
 
 void SatinApp::OnShutdown(const silk::VulkanContext &ctx)
 {
+    vkDestroyBuffer(m_ctx->Device(), m_vertexBuffer, nullptr);
+    vkFreeMemory(m_ctx->Device(), m_vertexBufferMemory, nullptr);
+
     DestroyFramebuffers();
     ImGui_ImplVulkan_Shutdown();
     ImGui_ImplGlfw_Shutdown();

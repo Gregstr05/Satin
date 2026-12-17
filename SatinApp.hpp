@@ -34,4 +34,6 @@ private:
 
     silk::math::Vector3 translation = silk::math::Vector3(0.f, 0.f, 0.f);
     silk::math::Vector3 m_triangleColor = silk::math::Vector3(1.f, 0.f, 1.f);
+    VkDeviceMemory m_vertexBufferMemory;
+    VkBuffer m_vertexBuffer;
 };
