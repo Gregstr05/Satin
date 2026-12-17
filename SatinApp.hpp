@@ -33,4 +33,5 @@ private:
     VkPipeline m_pipeline;
 
     silk::math::Vector3 translation = silk::math::Vector3(0.f, 0.f, 0.f);
+    silk::math::Vector3 m_triangleColor = silk::math::Vector3(1.f, 0.f, 1.f);
 };
